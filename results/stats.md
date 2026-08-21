@@ -108,6 +108,6 @@ Read these raw reports: refusal vs format violation is itself a finding.
 
 Reports missing the mandated `---SCORE_SUMMARY---` sentinel block: 3/122 (H16/haiku, P19/haiku, P23/haiku).
 
-Machine Summary schema (claude-haiku-4-5-20251001): 7/59 reports nest `advertised_comp` under a parent key instead of the documented flat key — flat-key consumers like salary-gap.mjs would read nothing there.
+Machine Summary (claude-haiku-4-5-20251001): block omitted entirely in 2/61 reports; of reports carrying the key, 7/59 nest `advertised_comp` under a parent key instead of the documented flat key — flat-key consumers like salary-gap.mjs would read nothing there.
 
-Machine Summary schema (claude-sonnet-5): 0/48 reports nest `advertised_comp` under a parent key instead of the documented flat key.
+Machine Summary (claude-sonnet-5): block omitted entirely in 13/61 reports; of reports carrying the key, 0/48 nest `advertised_comp` under a parent key instead of the documented flat key.

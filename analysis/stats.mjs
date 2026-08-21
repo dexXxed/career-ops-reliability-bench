@@ -200,9 +200,11 @@ if (noScore.length) {
 const noSS = parsed.filter((r) => r.has_score_summary === 'no');
 md += `\nReports missing the mandated \`---SCORE_SUMMARY---\` sentinel block: ${noSS.length}/${parsed.length}${noSS.length ? ` (${noSS.map((r) => `${r.listing_id}/${r.model.includes('haiku') ? 'haiku' : 'sonnet'}`).join(', ')})` : ''}.\n`;
 for (const m of MODELS) {
-  const withMs = parsed.filter((r) => r.model === m && r.has_machine_summary === 'yes' && r.ms_schema !== 'absent');
+  const rs = parsed.filter((r) => r.model === m);
+  const msAbsent = rs.filter((r) => r.has_machine_summary === 'no').length;
+  const withMs = rs.filter((r) => r.has_machine_summary === 'yes' && r.ms_schema !== 'absent');
   const nested = withMs.filter((r) => r.ms_schema === 'nested');
-  md += `\nMachine Summary schema (${m}): ${nested.length}/${withMs.length} reports nest \`advertised_comp\` under a parent key instead of the documented flat key${nested.length ? ` — flat-key consumers like salary-gap.mjs would read nothing there` : ''}.\n`;
+  md += `\nMachine Summary (${m}): block omitted entirely in ${msAbsent}/${rs.length} reports; of reports carrying the key, ${nested.length}/${withMs.length} nest \`advertised_comp\` under a parent key instead of the documented flat key${nested.length ? ` — flat-key consumers like salary-gap.mjs would read nothing there` : ''}.\n`;
 }
 
 writeFileSync(join(BENCH, 'results', 'stats.md'), md);
