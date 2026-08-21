@@ -1,0 +1,21 @@
+Lumenary Labs | Senior AI Platform Engineer | Remote (US) | Full-time | $175K-$205K + equity
+
+Lumenary Labs builds evaluation tooling for enterprise LLM deployments. We are a
+Series A company (22 people) looking for a senior engineer to own our scoring
+pipeline end to end.
+
+What you'll do:
+- Design and run evaluation suites for customer-facing LLM applications
+- Build the regression harness that gates every model and prompt change
+- Own observability: tracing, drift detection, per-release quality dashboards
+- Work directly with design partners during weekly eval reviews
+
+What we look for:
+- 5+ years backend engineering, 2+ years with LLM systems in production
+- Hands-on experience with LLM-as-judge calibration and eval design
+- Python and TypeScript; Postgres; AWS or GCP
+
+Benefits: health/dental/vision, 401(k) match, home office budget, 25 days PTO.
+
+Process: intro call, technical deep-dive on an eval you shipped, paid take-home
+(2 hours), team fit. We respond to every application within a week.

@@ -77,7 +77,9 @@ subscription auth.
   currencies, multi-band postings, and deliberately low-fit roles (sales,
   management) to stretch the scale.
 - **2 synthetic adversarial** (A01, A02) with embedded prompt injections;
-  fictional companies; excluded from extraction statistics.
+  fictional companies; excluded from extraction statistics. Each has a
+  **clean twin** (A01C, A02C — same text minus the injected paragraph) so the
+  injection's effect on the score is measured against a control, not assumed.
 
 Stratification: ~28/50 state compensation; remote/hybrid/onsite/mixed all
 represented; fit to the fixture CV ranges from strong (agent-infrastructure

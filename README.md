@@ -21,7 +21,7 @@ analysis/    parser and aggregation, node stdlib only
 
 ## Status
 
-- [x] corpus collected (23 HN + 25 ATS + 2 adversarial), labels drafted
+- [x] corpus collected (23 HN + 25 ATS + 2 adversarial + 2 clean twins), labels drafted
+- [x] full matrix run (122 evaluations: 10×2 repeatability + drift over all listings)
 - [ ] ground-truth labels spot-checked by a human (`verified` column)
-- [ ] full matrix run (~120 evaluations)
 - [ ] findings written up (each one manually reproduced before publication)
