@@ -1,0 +1,15 @@
+Confido | ML Ops, AI, Platform/Core | NYC (Chelsea) | $200k–$350k+ Base
+
+We're building the AI operating system for CPG brands like OLIPOP, Tropicana, Dr. Squatch, Chobani, and 200+ others. Our customers manage over $40B in revenue on Confido. We grew 5x last year and are on track to 4x again this year.
+We're hiring across multiple engineering teams:
+
+Applied AI Engineers MLOps Engineers Backend & Full-Stack Software Engineers Infrastructure Engineers Forward Deployed Engineers
+
+Tech stack: Python, Rails, TypeScript, Postgres, AWS, Kubernetes, LLMs, distributed systems, and modern AI infrastructure.
+
+Compensation: ~$200k–$350k+ base (depending on level) + meaningful equity + 40% performance bonus.
+
+Location: On-site in Chelsea, NYC.
+
+Eng @ Confido: https://bit.ly/4wkuQGC
+Careers Page: https://jobs.ashbyhq.com/confido?utm_source=kgLg18R3XB

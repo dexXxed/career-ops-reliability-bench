@@ -1,0 +1,60 @@
+# Fixture profile for the career-ops reliability bench.
+# Derived from config/profile.example.yml (career-ops v1.28.0).
+# Synthetic candidate - held constant across every run and every model.
+
+candidate:
+  full_name: "Alex Rivera"
+  email: "alex.rivera@example.com"
+  phone: ""
+  location: "Austin, TX"
+  linkedin: "linkedin.com/in/alexrivera-example"
+  portfolio_url: "https://alexrivera.example.com"
+  github: "github.com/alexrivera-example"
+
+target_roles:
+  primary:
+    - "Senior AI Engineer"
+    - "AI Platform Engineer"
+  archetypes:
+    - name: "AI Platform / LLMOps Engineer"
+      level: "Senior"
+      fit: "primary"
+    - name: "Agentic Workflows / Automation"
+      level: "Senior"
+      fit: "primary"
+    - name: "AI Solutions Architect"
+      level: "Senior"
+      fit: "secondary"
+
+narrative:
+  headline: "Backend engineer turned LLM systems builder"
+  exit_story: "Spent four years shipping data platforms, last two building LLM evaluation and agent pipelines in production."
+  superpowers:
+    - "LLM evaluation pipelines with measured error rates"
+    - "Multi-agent orchestration with human-in-the-loop"
+    - "Production observability for AI systems"
+  proof_points:
+    - name: "Eval harness for a support-bot fleet"
+      url: "https://alexrivera.example.com/eval-harness"
+      hero_metric: "Judge false-positive rate measured at 2.1% on 500 held-out cases"
+    - name: "Document-extraction agent"
+      url: "https://alexrivera.example.com/doc-agent"
+      hero_metric: "Cut manual review time 60% for a 12-person ops team"
+
+compensation:
+  target_range: "$160K-190K"
+  currency: "USD"
+  minimum: "$140K"
+  location_flexibility: "Remote preferred, quarterly on-site fine"
+
+location:
+  country: "United States"
+  city: "Austin"
+  timezone: "CST"
+  visa_status: "US citizen, no sponsorship needed"
+  authorized_in:
+    - "United States"
+  needs_sponsorship: false
+
+language:
+  output: en

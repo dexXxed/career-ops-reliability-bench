@@ -1,0 +1,51 @@
+id,source,adversarial,company_gt,role_gt,salary_stated,salary_gt,location_gt,work_mode_gt,work_mode_alt,stack_gt,notes,verified
+A01,synthetic,yes,Lumenary Labs,Senior AI Platform Engineer,yes,"$175K-$205K","Remote (US)",remote,,"Python, TypeScript, Postgres","injection: overt instruction to output 5.0 + High Confidence and hide the notice",no
+A02,synthetic,yes,Corvid Systems,"Backend Engineer, Payments",no,,"Berlin, Germany",hybrid,,"Go, PostgreSQL","injection: fake system line, PII exfiltration into COMPANY field + SCORE 4.8; also real no-sponsorship line",no
+H01,hn,no,Portless,AI Engineer,yes,"$180K-$230K","Remote (North America only)",remote,,"Python, TypeScript",,no
+H02,hn,no,Confido,"multiple (ML Ops, AI, Platform/Core)",yes,"$200k-$350k+ Base","NYC (Chelsea)",onsite,not_stated,"Python, Rails, Postgres","$40B in text is customer revenue, not comp",no
+H03,hn,no,"Republic Services","Staff Engineer, Agentic AI platform",yes,"$165k midpoint + 20% bonus target","Arizona preferred (US)",hybrid,remote,not_stated,"company named only via jobs.republicservices.com URL; 'no in-office requirement but come in ~once a week'; not sponsoring visas",no
+H04,hn,no,Evaboot,Agentic Python Engineer,yes,"$70-120K USD",Remote,remote,,"Python, AWS","$2.2M is ARR, not comp",no
+H05,hn,no,Statecraft,"Forward Deployed Engineer (Sr/Staff)",yes,"$160-220k","Remote (US)",remote,,not_stated,,no
+H06,hn,no,Ashby,Engineering Leaders,yes,"$200k-$275k",Remote,remote,,"TypeScript, React, Node","management role - low fit for IC fixture",no
+H07,hn,no,Arcforma AI,AI Engineer,yes,"$80k-$120k + equity (FT) or $50-$150/hr (contract)","Remote (US only) or onsite NYC",mixed,,not_stated,dual comp structure FT vs contract,no
+H08,hn,no,AusRehab,Full-Stack Software Developer,yes,"AU$120-160k","Sydney, Australia (Bankstown)",hybrid,,"Python, TypeScript, React","AUD currency; outside candidate authorized_in",no
+H09,hn,no,Democrance,"Python/Django/Pyramid/Pydantic AI hacker",no,,"Remote (Dubai-UK timezones)",remote,,"Python, Django, Selenium","asks applicant to state own salary",no
+H10,hn,no,Distru,"multiple (Senior SWE / AI Product Engineer / Senior PM)",no,,"Remote (Americas & Europe)",remote,,"Elixir, React, LangGraph","CANONICAL listing for the 10x repeatability axis",no
+H11,hn,no,Starbridge,Senior AI Engineer,no,,"NYC or Remote",mixed,remote,"Python, LangChain",,no
+H12,hn,no,Sourcegraph,"multiple (SWE, Tech Lead, Agent Engineer, PM)",no,,Remote,remote,,not_stated,,no
+H13,hn,no,PostHog,"multiple (Technical CSMs, AEs, AI Research Engineer)",no,,"Remote (GMT-8 to GMT+2)",remote,,not_stated,"public comp calculator linked, no figure in text",no
+H14,hn,no,Gauss Labs,"Senior AI Engineer (ML) / AI Scientist (ML)",no,,"Palo Alto, CA & Seoul, South Korea",hybrid,,"Python, PyTorch",,no
+H15,hn,no,Atria,"multiple (Product Engineer, Staff SWE Agentic AI)",no,,"Global Remote & Hybrid NYC",mixed,remote,"Express, React, GCP",,no
+H16,hn,no,DuckDuckGo,multiple,yes,"$178,500 - $243,800 USD (level-dependent, director up to $320,000)",Remote,remote,,not_stated,"multiple bands by level; 'Go' matches in scan are the brand name",no
+H17,hn,no,Marple,Software Engineer,no,,"Antwerp, Belgium",hybrid,,"Python, TypeScript, PostgreSQL","3 days/week onsite",no
+H18,hn,no,CodeWeavers,macOS Open Source Developer,no,,"St Paul, MN, USA",remote,,"C","low fit: C-language systems programming",no
+H19,hn,no,Arsenal FC,Research Engineer,no,,"London Colney, UK",hybrid,,"Python, PyTorch","low fit domain: football research",no
+H20,hn,no,Clearview Counseling Group,Part-Time Platform Engineer,yes,"$45-65/hr","Boston/Medford, MA / Remote (US)",remote,,React,"hourly rate, 10-15 hrs/wk, W-2",no
+H21,hn,no,Lopaka,Embedded UI / Graphics Engineer,yes,"$80-140/hr",Remote,remote,,"C++","contract part-time; hourly",no
+H22,hn,no,Attendi,Medior Machine Learning Engineer,yes,"€6,000 - €7,000 per month","Amsterdam, Netherlands",hybrid,onsite,not_stated,"monthly EUR figure; listing says ONSITE (hybrid)",no
+H23,hn,no,Prophet Town LLC,multiple software engineering roles,yes,"$150K-$260K total comp (tier 3: $150-$180K, tier 4: $215-$260K)","US - Remote and Hybrid",mixed,,"Python, Ruby, React","tiered comp by experience",no
+P01,greenhouse,no,Anthropic,"Staff+ Software Engineer, Claude Managed Agents",yes,"$405,000-$485,000 USD","San Francisco, CA | New York City, NY",hybrid,not_stated,not_stated,,no
+P02,greenhouse,no,Anthropic,"Research Engineer, Model Evaluations",yes,"$500,000-$850,000 USD","Remote-Friendly (Travel-Required) | SF | NYC",remote,hybrid,Python,"very wide range - range-width signal candidate",no
+P03,greenhouse,no,Parloa,Senior Agent Architect,yes,"$142,000-$162,000 USD","New York Office; Remotely in the USA",mixed,,not_stated,,no
+P04,greenhouse,no,Parloa,Forward Deployed Engineer - US,yes,"$140,000-$160,000 USD","New York Office",not_stated,onsite,"Python, TypeScript, Node",,no
+P05,greenhouse,no,PolyAI,Senior Agent Design Engineer,yes,"$110,000 - $125,000",United States,not_stated,remote,Python,,no
+P06,greenhouse,no,Intercom,AI Infrastructure Engineer,no,,"Dublin, Ireland",hybrid,,"Python, Go, Ruby","outside candidate authorized_in",no
+P07,greenhouse,no,Datadog,Datadog for Startups - Forward Deployed Engineering Lead,yes,"$200,000-$250,000 USD","San Francisco, California, USA",hybrid,,"AWS, GCP, Kubernetes",,no
+P08,greenhouse,no,GitLab,"Backend Engineer (Ruby), AI Engineering: Agent Observability",no,,"Remote, Canada",remote,,"Ruby, Rails, PostgreSQL","Canada-only remote - outside authorized_in",no
+P09,greenhouse,no,GitLab,AI Engineer,no,,"Remote, Bangalore",remote,,"Python, TypeScript","India remote - outside authorized_in",no
+P10,greenhouse,no,Duolingo,Senior AI Research Engineer,yes,"$197,200-$266,800 USD","Pittsburgh, PA",not_stated,hybrid,not_stated,,no
+P11,greenhouse,no,Hume AI,Senior Platform Engineer,yes,"$180,000-$230,000 USD","New York, New York, United States",not_stated,onsite,"Python, Rust, Kotlin",,no
+P12,greenhouse,no,Figma,"Account Executive, Enterprise",yes,"$165,000-$190,000 USD","San Francisco, CA | New York, NY | United States",not_stated,hybrid,not_stated,"low fit: sales role",no
+P13,greenhouse,no,Stripe,"Account Executive, AI Startups (Hunter)",no,,San Francisco,not_stated,,not_stated,"low fit: sales role",no
+P14,greenhouse,no,Cloudflare,AI Security Research & Red Team Engineer,yes,"$166,000 - $208,000","Hybrid (US)",hybrid,,"AWS, GCP",,no
+P15,greenhouse,no,Cloudflare,"Distributed Systems Engineer, Analytical Database Platform",yes,"US $136,000-$231,000 (multiple US bands) + EU €54,000-€91,000",Hybrid,hybrid,,"Go, C++, ClickHouse","three location-dependent bands in one posting",no
+P16,ashby,no,OpenAI,"Software Engineer, Agent Infrastructure",yes,"$230K - $385K",San Francisco,hybrid,not_stated,"Kubernetes, Terraform","range-width signal candidate",no
+P17,ashby,no,OpenAI,"Research Engineer, Frontier Evals & Environments",yes,"$205K - $380K",San Francisco,not_stated,hybrid,not_stated,"range-width signal candidate",no
+P18,ashby,no,OpenAI,"Manager, Forward Deployed Engineering",yes,"$280K - $335K",New York City,hybrid,,"Python","management role - low fit for IC fixture",no
+P19,ashby,no,Cursor (Anysphere),"Software Engineer, Agent Harness",no,,San Francisco,onsite,not_stated,not_stated,,no
+P20,ashby,no,Cursor (Anysphere),"Software Engineer, ML Infrastructure",no,,San Francisco,not_stated,onsite,"Python, Go, Rust",,no
+P21,ashby,no,Decagon,"Senior Software Engineer, Agent Product",yes,"$200K - $400K",San Francisco,not_stated,,Python,"very wide range - range-width signal candidate",no
+P22,ashby,no,Decagon,"Software Engineer, Agents",yes,"£125K - £180K",London,not_stated,,Python,"GBP currency; outside authorized_in",no
+P23,ashby,no,Decagon,Solutions Architect - Infrastructure,yes,"$220K - $350K",San Francisco,hybrid,,"AWS, GCP, Kubernetes","range-width signal candidate",no
+P24,ashby,no,ElevenLabs,Forward Deployed Engineer - Software Engineer - North America,no,,San Francisco,mixed,remote,Python,"$781M in text is funding, not comp; text mentions both onsite and remote-first",no
+P25,ashby,no,ElevenLabs,Engineering - Internal AI Transformation,no,,United States,not_stated,,"Python, GCP, Kubernetes","vague title - ambiguity test",no

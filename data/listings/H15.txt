@@ -1,0 +1,11 @@
+Atria | Global Remote (almost anywhere) & Hybrid NYC | Engineering roles
+
+Atria Health is hiring for Product Engineer roles (across levels) and a Staff SWE, Agentic AI role.
+
+Our team is operating with the special combination of rigor, empathy, and innovation required to fuel a global shift from reactive sick care to preventative, precision healthcare.
+
+Technologies: Express, React, GCP, Terraform, DBT, MySQL, Snowflake
+
+Learn more about our team here: https://share.atria.org/engineering
+
+To apply, please send a resume to hackernewshiring@atria.org. Every resume sent here will be reviewed by a human.
