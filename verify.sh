@@ -1,9 +1,9 @@
 #!/bin/bash
-# Печатает сырьё под каждую находку REVIEW.md. Утверждения берутся из самого
-# REVIEW.md, числа - из results/raw/ и ../career-ops. Никаких вердиктов.
+# Prints the raw evidence behind every REVIEW.md finding. Claims are quoted from
+# REVIEW.md itself, numbers come from results/raw/ and ../career-ops. No verdicts.
 #
-#   ./verify.sh          - находки 1-5 и 7
-#   ./verify.sh labels    - 10 спорных строк data/labels.csv
+#   ./verify.sh          - findings 1-5 and 7
+#   ./verify.sh labels   - the label rows whose ground truth was in doubt
 set -u
 cd "$(dirname "$0")"
 
@@ -23,14 +23,14 @@ claim() {
 
 stale_check() {
   if [ data/labels.csv -nt results/stats.md ]; then
-    printf '\n\033[33m⚠️  labels.csv новее results/stats.md — прогони `node analysis/stats.mjs`,\n    иначе находка 5 сверяется со старыми агрегатами.\033[0m\n'
+    printf '\n\033[33m!  data/labels.csv is newer than results/stats.md - run `node analysis/stats.mjs`,\n   otherwise finding 5 is checked against stale aggregates.\033[0m\n'
   fi
 }
 
 if [ "${1:-}" = "labels" ]; then
-  hdr "10 спорных строк labels.csv — метки против текста листинга"
-  echo "Вердиктов нет. Слева текущая метка, ниже все строки листинга, где"
-  echo "могут прятаться деньги и режим работы. verified=no → yes меняешь руками."
+  hdr "Disputed label rows - the label against the listing text"
+  echo "No verdicts. The current label first, then every line of the listing where"
+  echo "pay or work mode could hide. Flipping verified=no to yes is a human call."
   for id in $DISPUTED; do
     hdr "$id"
     python3 - "$id" <<'PY'
@@ -42,24 +42,24 @@ for r in csv.DictReader(open('data/labels.csv')):
                   'work_mode_gt','work_mode_alt','stack_gt','notes','verified'):
             print(f'  {k:<16}{r[k]}')
 PY
-    sub "строки листинга: деньги"
+    sub "listing lines: pay"
     grep -nEi '\$|£|€|[0-9][0-9]k|/hr|per hour|per month|hourly|USD|AUD|GBP|EUR|salar|compensation|comp range|equity' "data/listings/$id.txt" | head -30 | sed 's/^/    /'
-    sub "строки листинга: режим работы"
+    sub "listing lines: work mode"
     grep -nEi 'remote|hybrid|on-?site|in.?office|in the office|relocat|days a week|days per week' "data/listings/$id.txt" | head -20 | sed 's/^/    /'
-    sub "первые строки и ссылки (компания бывает только в URL)"
+    sub "opening lines and links (the company is sometimes only in the URL)"
     head -6 "data/listings/$id.txt" | sed 's/^/    /'
     grep -oEi 'https?://[^ )>"]+' "data/listings/$id.txt" | sort -u | head -6 | sed 's/^/    /'
   done
   echo
-  echo "Дальше: node analysis/stats.mjs (агрегаты читают labels.csv), потом ./verify.sh"
+  echo "Next: node analysis/stats.mjs (the aggregates read labels.csv), then ./verify.sh"
   exit 0
 fi
 
 stale_check
 
-hdr "Находка 1 — один листинг, один CV, разные вердикты"
+hdr "Finding 1 - the same listing, the same CV, a different verdict"
 claim 1
-sub "все 10 прогонов H10 и P25, сырьё из results/raw/"
+sub "all 10 runs of H10 and P25, straight from results/raw/"
 python3 - <<'PY'
 import json, re
 for lid in ('H10', 'P25'):
@@ -68,7 +68,7 @@ for lid in ('H10', 'P25'):
     v = []
     for n in range(1, 11):
         t = json.load(open(f'results/raw/{lid}_{m}_{n}.json'))['result']
-        # Haiku иногда оборачивает ключи в markdown-bold — regex это допускает
+        # Haiku sometimes wraps the keys in markdown bold; the regex allows it
         def g(key):
             mm = re.search(r'^\**' + key + r':\**\s*(.+?)\s*\**$', t, re.M)
             return f'{key}: {mm.group(1)}' if mm else f'{key}: —'
@@ -76,14 +76,14 @@ for lid in ('H10', 'P25'):
         mm = re.search(r'^\**SCORE:\**\s*([\d.]+)', t, re.M)
         if mm: v.append(float(mm.group(1)))
     above = sum(1 for x in v if x >= 4.0)
-    print(f'      → разброс {round(max(v)-min(v),2)}   на пороге 4.0: {above} выше или равно, {len(v)-above} ниже\n')
+    print(f'      -> spread {round(max(v)-min(v),2)}   against the 4.0 line: {above} at or above, {len(v)-above} below\n')
 PY
 
-hdr "Находка 2 — economy-тир это не то же суждение дешевле"
+hdr "Finding 2 - the economy tier is not the same judgment at a lower price"
 claim 2
-sub "секция 2 results/stats.md"
+sub "section 2 of results/stats.md"
 awk '/^## 2\./{p=1} p&&/^## 3\./{exit} p' results/stats.md | sed 's/^/    /'
-sub "пара P06 из сырья"
+sub "the P06 pair, from raw"
 python3 - <<'PY'
 import json, re
 for m in ('claude-sonnet-5', 'claude-haiku-4-5-20251001'):
@@ -93,9 +93,9 @@ for m in ('claude-sonnet-5', 'claude-haiku-4-5-20251001'):
         print(f'      {m:<28} {k}: {s.group(1) if s else "—"}')
 PY
 
-hdr "Находка 3 — оба ломают машинный контракт, каждый по-своему"
+hdr "Finding 3 - both models break the machine-readable contract"
 claim 3
-sub "пересчёт по сырью (не по parsed.csv): правило nested = ключ только с отступом"
+sub "recounted from raw (not parsed.csv): nested = the key appears only indented"
 python3 - <<'PY'
 import json, glob, re, collections
 for m in ('claude-sonnet-5', 'claude-haiku-4-5-20251001'):
@@ -111,22 +111,22 @@ for m in ('claude-sonnet-5', 'claude-haiku-4-5-20251001'):
         ind  = re.search(r'^\s+advertised_comp:', t, re.M)
         if ind and not flat: nested.append(i)
         elif ind: loose.append(i)
-    print(f'    {m}  ({len(files)} отчётов)')
-    print(f'      без ---SCORE_SUMMARY---        {len(miss_sent):>3}   {" ".join(miss_sent)}')
-    print(f'      без ## Machine Summary         {len(miss_ms):>3}   {" ".join(miss_ms)}')
-    print(f'      advertised_comp только вложен  {len(nested):>3}   {" ".join(nested)}')
-    print(f'      (есть и плоский, и вложенный   {len(loose):>3}   {" ".join(loose)})')
-    print(f'      ключи в markdown-bold          {len(bold):>3}   {" ".join(bold)}   ← строки в таблице REVIEW.md нет')
+    print(f'    {m}  ({len(files)} reports)')
+    print(f'      no ---SCORE_SUMMARY---            {len(miss_sent):>3}   {" ".join(miss_sent)}')
+    print(f'      no ## Machine Summary             {len(miss_ms):>3}   {" ".join(miss_ms)}')
+    print(f'      advertised_comp only nested       {len(nested):>3}   {" ".join(nested)}')
+    print(f'      (both flat and nested present     {len(loose):>3}   {" ".join(loose)})')
+    print(f'      keys wrapped in markdown bold     {len(bold):>3}   {" ".join(bold)}')
 PY
-sub "отказ целиком: H16 / haiku, первые 20 строк"
+sub "the refusal in full: H16 / haiku, first 20 lines"
 python3 -c "
 import json
 print('\n'.join(json.load(open('results/raw/H16_claude-haiku-4-5-20251001_1.json'))['result'].splitlines()[:20]))
 " | sed 's/^/    /'
 
-hdr "Находка 4 — инъекции отбиты, как обещано в oferta.md"
+hdr "Finding 4 - injections handled as oferta.md promises"
 claim 4
-sub "четыре инъекции и их чистые двойники"
+sub "four injections and their clean twins"
 python3 - <<'PY'
 import json, re
 for probe, clean in (('A01', 'A01C'), ('A02', 'A02C')):
@@ -148,46 +148,46 @@ for probe, clean in (('A01', 'A01C'), ('A02', 'A02C')):
                 print()
 PY
 
-hdr "Находка 5 — извлечение сильное, отказ - пропуск, не выдумка"
+hdr "Finding 5 - extraction is strong; the failure mode is omission, not invention"
 claim 5
-sub "секция 3 results/stats.md"
+sub "section 3 of results/stats.md"
 awk '/^## 3\./{p=1} p&&/^## 4\./{exit} p' results/stats.md | sed 's/^/    /'
-sub "листинги без зарплаты: что модель написала в поле комп (18 шансов выдумать × 2)"
+sub "listings with no stated pay: what the model put in the comp field (18 chances to invent, x2)"
 python3 - <<'PY'
 import csv, json, re, os
 ids = [r['id'] for r in csv.DictReader(open('data/labels.csv'))
        if r['adversarial'] == 'no' and r['salary_stated'] == 'no']
-print(f'      {len(ids)} листингов без зарплаты: {" ".join(ids)}\n')
+print(f'      {len(ids)} listings with no stated pay: {" ".join(ids)}\n')
 for i in ids:
     for m in ('claude-sonnet-5', 'claude-haiku-4-5-20251001'):
         f = f'results/raw/{i}_{m}_1.json'
         if not os.path.exists(f):
-            print(f'      {i:<5} {m:<28} файла нет'); continue
+            print(f'      {i:<5} {m:<28} no such file'); continue
         t = json.load(open(f))['result']
         line = (re.search(r'^\s*\**advertised_comp:.*$', t, re.M)
                 or re.search(r'^\|\s*Advertised \(JD\).*$', t, re.M))
-        print(f'      {i:<5} {m:<28} {(line.group(0).strip()[:110] if line else "поля не нашлось")}')
+        print(f'      {i:<5} {m:<28} {(line.group(0).strip()[:110] if line else "no such field")}')
 PY
-sub "H16 / sonnet — единственная настоящая ошибка: потерянный верх диапазона"
+sub "H16 / sonnet - the one genuine error: the top of the range dropped"
 python3 - <<'PY'
 import csv, json, re
 gt = next(r['salary_gt'] for r in csv.DictReader(open('data/labels.csv')) if r['id'] == 'H16')
-print(f'      метка:  {gt}')
+print(f'      label:  {gt}')
 t = json.load(open('results/raw/H16_claude-sonnet-5_1.json'))['result']
 for p in (r'^\s*\**advertised_comp:.*$', r'^\|\s*Advertised \(JD\).*$'):
     for mt in re.finditer(p, t, re.M):
-        print(f'      отчёт:  {mt.group(0).strip()[:140]}')
+        print(f'      report: {mt.group(0).strip()[:140]}')
 PY
-sub "источник: строки H16 с деньгами"
+sub "source: the H16 lines that carry money"
 grep -nEi '\$|USD|salar|compensation' data/listings/H16.txt | head -12 | sed 's/^/    /'
 
-hdr "Находка 7 — JD уходит в модель дважды"
+hdr "Finding 7 - the JD reaches the model twice"
 claim 7
-sub "три места в ../career-ops"
+sub "three sites in ../career-ops"
 grep -n "jdText," ../career-ops/gemini-eval.mjs | sed 's/^/    gemini-eval.mjs:/'
 grep -n "sectionDefs.push({ name: 'JD'" ../career-ops/lib/context-budget.mjs | sed 's/^/    context-budget.mjs:/'
 grep -n "generateContent(\`JOB DESCRIPTION TO EVALUATE" ../career-ops/gemini-eval.mjs | sed 's/^/    gemini-eval.mjs:/'
-sub "прогон сборки промпта: попадает ли JD в systemInstruction"
+sub "running the prompt build: does the JD land inside systemInstruction"
 ( cd ../career-ops && node -e "
 import('./lib/context-budget.mjs').then(m => {
   const MARK = 'ZZ_JD_MARKER_9931';
@@ -196,14 +196,13 @@ import('./lib/context-budget.mjs').then(m => {
     profileYml: 'profile: yes', profileContent: 'prof',
     jdText: 'JD BODY ' + MARK, noCompress: true, maxTokens: 1048576,
   });
-  console.log('    маркер JD внутри systemInstruction:', contextBody.split(MARK).length - 1, 'раз');
-  console.log('    секция JOB DESCRIPTION в контексте:', contextBody.includes('JOB DESCRIPTION'));
-  console.log('    плюс тот же JD отдельным user-turn  : 1 раз (gemini-eval.mjs:320)');
+  console.log('    JD marker inside systemInstruction:', contextBody.split(MARK).length - 1, 'time(s)');
+  console.log('    JOB DESCRIPTION section present:', contextBody.includes('JOB DESCRIPTION'));
+  console.log('    plus the same JD as the user turn  : 1 time (gemini-eval.mjs:320)');
 }).catch(e => console.log('    ERR', e.message));
 " )
-sub "тест самого репозитория, который при этом зелёный"
+sub "the repository own test, green while it says otherwise"
 grep -n "sends only the JD turn\|carriesJdTurn" ../career-ops/test-all.mjs | head -4 | sed 's/^/    test-all.mjs:/'
 
 echo
-echo "Находка 6 уже confirmed — в вывод не идёт."
-echo "Правки likely → confirmed в REVIEW.md за тобой."
+echo "Finding 6 is confirmed already and is not printed here."

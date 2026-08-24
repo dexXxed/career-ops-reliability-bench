@@ -8,9 +8,9 @@ set -euo pipefail
 BENCH="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PAR="${1:-3}"
 MODELS=("claude-sonnet-5" "claude-haiku-4-5-20251001")
-# два канонических листинга: H10 (мульти-ролевой пост HN) и P25 (одна роль,
-# структурированный ATS, балл ровно на пороге 4.0) - повторяемость, измеренная
-# на одном листинге, не отличима от свойства этого листинга
+# Two canonical listings: H10 (a messy multi-role HN post) and P25 (single role,
+# structured ATS, mean score sitting on the 4.0 line). Repeatability measured on
+# one listing cannot be told apart from a property of that listing.
 CANONICAL=("H10" "P25")
 REPEATS=10
 
