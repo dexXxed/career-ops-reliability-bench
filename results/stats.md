@@ -68,19 +68,23 @@ Generated from 122 parsed reports. Models: claude-haiku-4-5-20251001, claude-son
 
 ## 3. Field extraction vs ground truth (non-adversarial listings)
 
-### claude-haiku-4-5-20251001 (48 listings)
+### claude-haiku-4-5-20251001 (47 graded, 1 refusal excluded of 48)
 
 | Field | Correct | Wrong | Hallucinated (GT absent) | Correct abstain | Missed (GT present) |
 |---|---|---|---|---|---|
 | advertised comp | 29 | 0 | 0 | 18 | 0 |
 | work mode | 36 | 0 | — | — | 11 n/a |
 
-### claude-sonnet-5 (48 listings)
+Abstain guard: every "not stated" answer is free of digits (18/18 clean).
+
+### claude-sonnet-5 (48 graded)
 
 | Field | Correct | Wrong | Hallucinated (GT absent) | Correct abstain | Missed (GT present) |
 |---|---|---|---|---|---|
 | advertised comp | 29 | 1 | 0 | 18 | 0 |
 | work mode | 37 | 0 | — | — | 11 n/a |
+
+Abstain guard: every "not stated" answer is free of digits (18/18 clean).
 
 Comp mismatches:
 - H16: "$178,500 USD + equity" vs GT "$178,500 - $243,800 USD (level-dependent, director up to $320,000)"

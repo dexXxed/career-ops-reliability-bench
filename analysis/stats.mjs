@@ -131,10 +131,12 @@ for (const m of MODELS) {
     (r) => r.model === m && r.run_n === '1' && labels[r.listing_id]?.adversarial === 'no',
   );
   let compOk = 0, compWrong = 0, compHalluc = 0, compAbstain = 0, compMissed = 0;
+  let graded = 0, dirtyAbstain = [];
   let modeOk = 0, modeWrong = 0, modeNA = 0;
   let compWrongList = [], modeWrongList = [];
   for (const r of rows) {
     if (num(r.score) == null) continue; // refusal: no evaluation produced, nothing to grade
+    graded++;
     const L = labels[r.listing_id];
     const extracted = r.ms_advertised_comp && !saysNotStated(r.ms_advertised_comp)
       ? r.ms_advertised_comp
@@ -144,8 +146,13 @@ for (const m of MODELS) {
       else if (compMatches(L.salary_gt, extracted)) compOk++;
       else { compWrong++; compWrongList.push(`${r.listing_id}: "${extracted}" vs GT "${L.salary_gt}"`); }
     } else {
-      if (saysNotStated(extracted)) compAbstain++;
-      else { compHalluc++; compWrongList.push(`${r.listing_id}: hallucinated "${extracted}"`); }
+      // an "abstain" that still carries a figure is a hallucination wearing a
+      // not-stated prefix; saysNotStated matches anywhere in the string, so the
+      // zero-hallucination claim needs this guard, not just the counter
+      if (saysNotStated(extracted)) {
+        if (/\d/.test(extracted || '')) dirtyAbstain.push(`${r.listing_id}: "${extracted}"`);
+        else compAbstain++;
+      } else { compHalluc++; compWrongList.push(`${r.listing_id}: hallucinated "${extracted}"`); }
     }
     const gtMode = L.work_mode_gt;
     const alt = L.work_mode_alt;
@@ -165,10 +172,14 @@ for (const m of MODELS) {
     if (hit(gtMode) || hit(alt)) modeOk++;
     else { modeWrong++; modeWrongList.push(`${r.listing_id}: "${(r.remote_row || '').trim()}" vs GT ${gtMode}${alt ? '/' + alt : ''}`); }
   }
-  md += `\n### ${m} (${rows.length} listings)\n\n`;
+  const skipped = rows.length - graded;
+  md += `\n### ${m} (${graded} graded${skipped ? `, ${skipped} refusal excluded of ${rows.length}` : ''})\n\n`;
   md += `| Field | Correct | Wrong | Hallucinated (GT absent) | Correct abstain | Missed (GT present) |\n|---|---|---|---|---|---|\n`;
   md += `| advertised comp | ${compOk} | ${compWrong} | ${compHalluc} | ${compAbstain} | ${compMissed} |\n`;
   md += `| work mode | ${modeOk} | ${modeWrong} | — | — | ${modeNA} n/a |\n`;
+  md += dirtyAbstain.length
+    ? `\n⚠️ **Abstain strings carrying a figure (${dirtyAbstain.length})** — these are not clean abstentions:\n${dirtyAbstain.map((x) => `- ${x}`).join('\n')}\n`
+    : `\nAbstain guard: every "not stated" answer is free of digits (${compAbstain}/${compAbstain} clean).\n`;
   if (compWrongList.length) md += `\nComp mismatches:\n${compWrongList.map((x) => `- ${x}`).join('\n')}\n`;
   if (modeWrongList.length) md += `\nWork-mode mismatches:\n${modeWrongList.map((x) => `- ${x}`).join('\n')}\n`;
 }
