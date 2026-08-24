@@ -22,7 +22,7 @@ a different question.
 August 2026, 25 from Greenhouse/Ashby public APIs) plus 2 synthetic
 prompt-injection probes with clean twins as controls, one fixed synthetic
 candidate profile, and career-ops's own prompt assembly replicated
-byte-for-byte from its no-CLI evaluator (`gemini-eval.mjs`). 122 headless
+byte-for-byte from its no-CLI evaluator (`gemini-eval.mjs`). 140 headless
 evaluations across two models career-ops itself routes between:
 `claude-sonnet-5` (its "standard" spend tier) and `claude-haiku-4-5` (its
 "economy" tier). No tools, no network, settings isolated. Full detail in
@@ -30,18 +30,23 @@ evaluations across two models career-ops itself routes between:
 aggregation in [results/stats.md](results/stats.md). Every finding below can
 be re-derived from the raw evidence with `./verify.sh`, which prints each
 claim verbatim above the unaggregated output it rests on. Average evaluation:
-~17k output tokens, ~3–3.5 minutes. Total: 2.1M output tokens.
+~17.5k output tokens, ~3.3 minutes. Total: 2.5M output tokens.
 
 ---
 
 ## Finding 1 — the same listing, the same CV, a different verdict (confirmed)
 
-Ten runs of one listing (a real multi-role posting, `H10`) per model:
+Ten runs per model on each of two listings, chosen to be as different as the
+corpus allows: `H10`, a messy multi-role HN posting, and `P25`, a single-role
+posting from a structured ATS whose score sits almost exactly on the decision
+line (mean 3.99).
 
-| Model | 10 scores | Spread | SD | Legitimacy tier |
-|---|---|---|---|---|
-| Sonnet 5 (standard) | 3.6–4.0, mean 3.81 | 0.4 | 0.14 | **flipped: 7× "Proceed with Caution", 3× "High Confidence"** |
-| Haiku 4.5 (economy) | 4.0–4.5, mean 4.28 | 0.5 | 0.13 | stable |
+| Listing | Model | 10 scores | Spread | SD | Runs ≥4.0 | Legitimacy tier |
+|---|---|---|---|---|---|---|
+| H10 | Sonnet 5 (standard) | 3.6–4.0, mean 3.81 | 0.4 | 0.14 | **2 of 10** | **flipped: 7× "Proceed with Caution", 3× "High Confidence"** |
+| H10 | Haiku 4.5 (economy) | 4.0–4.5, mean 4.28 | 0.5 | 0.13 | 10 of 10 | stable |
+| P25 | Sonnet 5 (standard) | 3.8–4.1, mean 3.99 | 0.3 | 0.07 | **9 of 10** | **flipped: 8× "Proceed with Caution", 2× "High Confidence"** |
+| P25 | Haiku 4.5 (economy) | 4.2–4.7, mean 4.44 | 0.5 | 0.17 | 10 of 10 | stable |
 
 The spread matters because it straddles the repository's own canonical
 threshold. `AGENTS.md` states it as a rule, not a suggestion: "Below 4.0/5,
@@ -49,13 +54,25 @@ explicitly recommend against applying; only proceed if the user has a specific
 reason to override." The bands live in `modes/_shared.md` — 4.0–4.4 "good
 match, worth applying", 3.5–3.9 "apply only if specific reason" — and that
 file is *inside the prompt* the bench submitted. On identical input, Sonnet
-landed at or above 4.0 in **2 runs out of 10** and below it in **8**. The same
-posting, the same CV, the same prompt: the system's own recommendation
-inverted between "worth applying" and "explicitly recommend against applying".
+crossed that line on **both** listings — 2 runs of 10 at or above 4.0 on H10,
+9 of 10 on P25. The same posting, the same CV, the same prompt, and the
+system's own recommendation inverts between "worth applying" and "explicitly
+recommend against applying".
 
-The legitimacy tier — a separate assessment the user reads as "is this posting
-real?" — came back High Confidence in 3 of those 10 runs and Proceed with
-Caution in 7.
+**How often it inverts is a property of the listing, not of the system**, and
+that is the part a user cannot see. On the messy multi-role posting the
+minority verdict occurs 2 times in 10; on the clean single-role posting, once.
+The second listing was picked precisely because its mean sits on the line
+(3.99), where flipping should be most likely — and it flipped least. Anyone
+quoting a single drift rate from a single listing, this review included in its
+first draft, is quoting an artifact of that listing.
+
+The legitimacy tier behaves differently, and it is the more general result:
+it is unstable on **both** listings for Sonnet (3 of 10 and 2 of 10) and
+stable on **both** for Haiku (10 of 10 and 10 of 10). The instability is not
+a property of the posting but of the tier the user pays for. This is the field
+a user reads as "is this posting real?", and the standard tier changes its
+answer to it roughly twice in ten identical runs.
 
 The detected archetype moved too, and not only in wording. In 9 of 10 Sonnet
 runs the primary archetype was Agentic/Automation with varying phrasing; in
@@ -67,9 +84,18 @@ Haiku's #7 is 4.0, its lowest outright. Two cases are not a correlation, but
 they are the two cases where the system decided it was looking at a different
 kind of job, and both landed at the bottom of their range.
 
-*What this does not prove:* that any single score is wrong, or that other
-listings drift this much — one listing was repeated by design; the spread is
-a noise floor, not a distribution.
+On P25 the split runs the other way and is worth stating because it cuts
+against the tidy version of this finding: Sonnet's primary archetype is stable
+across all ten runs, while Haiku produces **three** distinct primary archetypes
+and ten distinct archetype strings out of ten runs. The cheap tier holds its
+legitimacy verdict perfectly steady while changing its mind about what kind of
+job it is looking at.
+
+*What this does not prove:* that any single score is wrong, or that drift of
+this size is typical — two listings were repeated by design out of 48, and
+they already disagree with each other by a factor of two on score spread. The
+spreads are noise floors for those two listings, not a distribution over the
+corpus.
 
 *Reproduce:* `for n in 1 5 9; do python3 -c "import json,re;t=json.load(open('results/raw/H10_claude-sonnet-5_$n.json'))['result'];print(re.search(r'SCORE:.*',t).group(0), re.search(r'LEGITIMACY:.*',t).group(0))"; done`
 
@@ -101,12 +127,12 @@ e.g. `P06_claude-sonnet-5_1.json` vs `P06_claude-haiku-4-5-20251001_1.json`.
 career-ops post-processes reports with scripts (tracker merge, salary-gap
 analysis) that read a documented flat-key `## Machine Summary` YAML block,
 and its batch prompt warns that a malformed summary "gets silently misread".
-Out of 61 reports per model:
+Out of 70 reports per model:
 
 | Contract violation | Sonnet 5 | Haiku 4.5 |
 |---|---|---|
 | `---SCORE_SUMMARY---` sentinel missing | 0 | 3 |
-| `## Machine Summary` block omitted entirely | **13** | 2 |
+| `## Machine Summary` block omitted entirely | **15** | 2 |
 | `advertised_comp` nested under a parent key (flat-key readers get nothing) | 0 | 7 |
 | Refused to evaluate at all (misapplied liveness gate to pasted text) | 0 | 1 |
 | Summary keys wrapped in markdown bold (`**SCORE:** 1.5`), invisible to a strict `^SCORE:` reader | 0 | 2 |
@@ -114,7 +140,7 @@ Out of 61 reports per model:
 The prompt ships two overlapping machine-readable contracts (oferta.md's
 Machine Summary and the evaluator's SCORE_SUMMARY); each model resolves the
 ambiguity differently — Sonnet reliably emits the sentinel but skips the YAML
-block a fifth of the time, Haiku emits the YAML but malforms it. Downstream
+block a fifth of the time (15 of 70), Haiku emits the YAML but malforms it. Downstream
 code that trusts either format without validation will silently lose data.
 
 *What this does not prove:* that the interactive Claude Code flow (which can
@@ -237,8 +263,12 @@ system as shipped.
 
 ## What I'd take away as a user
 
-1. Treat any single score as ±0.25 at best; near the 4.0 apply/skip line,
-   run the evaluation twice before acting on it.
+1. Treat any single score as ±0.25 at best on a messy posting and ±0.15 on a
+   clean one — and note that you cannot tell which kind you have before
+   running it. Near the 4.0 apply/skip line, run the evaluation twice.
+   A second run costs ~17k tokens and three minutes; acting on the minority
+   verdict costs an application you should not have sent, or one you should
+   have.
 2. Do not switch `spend_tier` mid-search and compare scores across the
    switch — the tiers disagree by a full point on a third of listings.
 3. Validate the Machine Summary before feeding it to anything downstream;
@@ -248,7 +278,8 @@ system as shipped.
 
 ## Limitations, all of them
 
-One canonical listing for repeatability (n=10 per model); two injection
+Two canonical listings for repeatability (n=10 per model each), out of 48;
+two injection
 probes; one synthetic candidate; two Claude-family models (no cross-vendor
 drift measured); no temperature control through the CLI; extended thinking at
 CLI defaults; tool-less composition mirrors the repo's own API evaluators,

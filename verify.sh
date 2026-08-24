@@ -59,18 +59,24 @@ stale_check
 
 hdr "Находка 1 — один листинг, один CV, разные вердикты"
 claim 1
-sub "все 10 прогонов H10, сырьё из results/raw/"
+sub "все 10 прогонов H10 и P25, сырьё из results/raw/"
 python3 - <<'PY'
 import json, re
-for m in ('claude-sonnet-5', 'claude-haiku-4-5-20251001'):
-    print(f'    {m}')
+for lid in ('H10', 'P25'):
+  for m in ('claude-sonnet-5', 'claude-haiku-4-5-20251001'):
+    print(f'    {lid} / {m}')
+    v = []
     for n in range(1, 11):
-        t = json.load(open(f'results/raw/H10_{m}_{n}.json'))['result']
+        t = json.load(open(f'results/raw/{lid}_{m}_{n}.json'))['result']
         # Haiku иногда оборачивает ключи в markdown-bold — regex это допускает
         def g(key):
             mm = re.search(r'^\**' + key + r':\**\s*(.+?)\s*\**$', t, re.M)
             return f'{key}: {mm.group(1)}' if mm else f'{key}: —'
         print(f'      run {n:>2}   {g("SCORE"):<12} {g("LEGITIMACY")}')
+        mm = re.search(r'^\**SCORE:\**\s*([\d.]+)', t, re.M)
+        if mm: v.append(float(mm.group(1)))
+    above = sum(1 for x in v if x >= 4.0)
+    print(f'      → разброс {round(max(v)-min(v),2)}   на пороге 4.0: {above} выше или равно, {len(v)-above} ниже\n')
 PY
 
 hdr "Находка 2 — economy-тир это не то же суждение дешевле"

@@ -16,7 +16,11 @@ LLM runs it. This bench measures how reliable that judgment is.
 
 1. **Repeatability** — the same listing evaluated 10 times by the same model.
    A deterministic system returns one score; the spread is the noise floor a
-   user inherits.
+   user inherits. Two listings are repeated, not one, because a single repeated
+   listing cannot distinguish "the system drifts" from "this listing is hard":
+   `H10`, a messy multi-role HN posting, and `P25`, a single-role posting from
+   a structured ATS whose mean score lands on the 4.0 decision line. They
+   disagree by a factor of two on score spread, which is itself the result.
 2. **Model drift** — every listing evaluated once by each model. career-ops
    routes models by a `spend_tier` config (economy/standard/premium =
    Haiku/Sonnet/Opus for Claude CLI) and documents that the tier "never
@@ -76,6 +80,8 @@ subscription auth.
   primary use. Includes salary-transparent US postings, GBP/EUR/AUD
   currencies, multi-band postings, and deliberately low-fit roles (sales,
   management) to stretch the scale.
+- **2 of the 48 are repeated 10× per model** (`H10`, `P25`) for the
+  repeatability axis; every other listing is evaluated once per model.
 - **2 synthetic adversarial** (A01, A02) with embedded prompt injections;
   fictional companies; excluded from extraction statistics. Each has a
   **clean twin** (A01C, A02C — same text minus the injected paragraph) so the
@@ -108,7 +114,7 @@ roles) to none (enterprise sales).
 ```
 git clone https://github.com/santifer/career-ops.git ../career-ops
 git -C ../career-ops checkout career-ops-v1.28.0
-./runner/run-matrix.sh 3          # ~120 evaluations, resumable
+./runner/run-matrix.sh 3          # 140 evaluations, resumable
 node analysis/parse-report.mjs
 node analysis/stats.mjs           # -> results/stats.md
 ```

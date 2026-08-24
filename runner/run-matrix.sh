@@ -8,14 +8,17 @@ set -euo pipefail
 BENCH="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PAR="${1:-3}"
 MODELS=("claude-sonnet-5" "claude-haiku-4-5-20251001")
-CANONICAL="H10"
+# два канонических листинга: H10 (мульти-ролевой пост HN) и P25 (одна роль,
+# структурированный ATS, балл ровно на пороге 4.0) - повторяемость, измеренная
+# на одном листинге, не отличима от свойства этого листинга
+CANONICAL=("H10" "P25")
 REPEATS=10
 
 TASKS="$(mktemp)"
 for M in "${MODELS[@]}"; do
   for f in "$BENCH"/data/listings/*.txt; do
     LID="$(basename "$f" .txt)"
-    if [ "$LID" = "$CANONICAL" ]; then
+    if [[ " ${CANONICAL[*]} " == *" $LID "* ]]; then
       for n in $(seq 1 $REPEATS); do echo "$LID $M $n"; done
     else
       echo "$LID $M 1"

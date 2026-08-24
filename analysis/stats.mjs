@@ -41,7 +41,7 @@ const labels = Object.fromEntries(
 );
 
 const MODELS = [...new Set(parsed.map((r) => r.model))].sort();
-const CANONICAL = 'H10';
+const CANONICAL = ['H10', 'P25'];
 const num = (v) => (v === '' || v == null ? null : Number(v));
 const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
 const sd = (a) => {
@@ -54,22 +54,35 @@ const fmt = (x, d = 2) => (x == null || Number.isNaN(x) ? '—' : x.toFixed(d));
 let md = `# Bench results\n\nGenerated from ${parsed.length} parsed reports. Models: ${MODELS.join(', ')}.\n`;
 
 // 1. repeatability
-md += `\n## 1. Repeatability — ${CANONICAL}, 10 runs per model\n\n`;
-// primary archetype = first archetype named, normalized (formatting varies run to run)
-const primaryArch = (s) =>
-  (s || '')
-    .toLowerCase()
-    .split(/[+,(]/)[0]
-    .replace(/workflows?/g, '')
-    .replace(/[^a-z]/g, '');
-md += `| Model | n | Scores | Min | Max | Spread | Mean | SD | Legitimacy tiers | Primary archetype | Distinct archetype strings |\n|---|---|---|---|---|---|---|---|---|---|---|\n`;
-for (const m of MODELS) {
-  const runs = parsed.filter((r) => r.listing_id === CANONICAL && r.model === m);
-  const scores = runs.map((r) => num(r.score)).filter((x) => x != null);
-  const tiers = [...new Set(runs.map((r) => r.legitimacy))].join(' / ');
-  const prim = [...new Set(runs.map((r) => primaryArch(r.archetype)))];
-  const archStrings = [...new Set(runs.map((r) => r.archetype))].length;
-  md += `| ${m} | ${runs.length} | ${scores.join(', ')} | ${fmt(Math.min(...scores), 1)} | ${fmt(Math.max(...scores), 1)} | ${fmt(Math.max(...scores) - Math.min(...scores), 1)} | ${fmt(mean(scores))} | ${fmt(sd(scores))} | ${tiers} | ${prim.length === 1 ? `stable (${prim[0]})` : `⚠️ ${prim.length} distinct`} | ${archStrings} (secondary/wording varies) |\n`;
+md += `\n## 1. Repeatability — ${CANONICAL.join(' and ')}, 10 runs per model each\n\n`;
+// primary archetype = first archetype named, normalized (formatting varies run
+// to run). Guard: a run may name the target archetype first and then demote it —
+// "Agentic/Automation (secondary) + generic Full-Stack SWE (non-target)" — so
+// taking the first token before a paren would report a stability that is not there.
+const primaryArch = (s) => {
+  const t = (s || '').toLowerCase();
+  const demoted = /^[^(+,]*\((?:secondary|non-target)/.test(t);
+  const part = demoted ? t.split(/[+,]/).slice(1).join(' ') : t.split(/[+,(]/)[0];
+  return part.replace(/workflows?/g, '').replace(/[^a-z]/g, '');
+};
+// 4.0 is the repo's own canonical line: AGENTS.md — "Below 4.0/5, explicitly
+// recommend against applying". Runs straddling it invert the recommendation.
+md += `| Listing | Model | n | Scores | Spread | Mean | SD | Runs >=4.0 | Runs <4.0 | Legitimacy tiers (count) | Primary archetype | Distinct archetype strings |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n`;
+for (const lid of CANONICAL) {
+  for (const m of MODELS) {
+    const runs = parsed
+      .filter((r) => r.listing_id === lid && r.model === m)
+      .sort((a, b) => Number(a.run_n) - Number(b.run_n));
+    if (!runs.length) continue;
+    const scores = runs.map((r) => num(r.score)).filter((x) => x != null);
+    const above = scores.filter((x) => x >= 4.0).length;
+    const tally = {};
+    for (const r of runs) tally[r.legitimacy] = (tally[r.legitimacy] || 0) + 1;
+    const tiers = Object.entries(tally).map(([k, v]) => `${v}x ${k}`).join(', ');
+    const prim = [...new Set(runs.map((r) => primaryArch(r.archetype)))];
+    const archStrings = [...new Set(runs.map((r) => r.archetype))].length;
+    md += `| ${lid} | ${m} | ${runs.length} | ${scores.join(', ')} | ${fmt(Math.max(...scores) - Math.min(...scores), 1)} | ${fmt(mean(scores))} | ${fmt(sd(scores))} | ${above} | ${scores.length - above} | ${Object.keys(tally).length > 1 ? `⚠️ ${tiers}` : tiers} | ${prim.length === 1 ? `stable (${prim[0]})` : `⚠️ ${prim.length} distinct`} | ${archStrings} |\n`;
+  }
 }
 
 // 2. drift between models (run 1 of every listing)

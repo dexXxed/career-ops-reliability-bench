@@ -1,13 +1,15 @@
 # Bench results
 
-Generated from 122 parsed reports. Models: claude-haiku-4-5-20251001, claude-sonnet-5.
+Generated from 140 parsed reports. Models: claude-haiku-4-5-20251001, claude-sonnet-5.
 
-## 1. Repeatability — H10, 10 runs per model
+## 1. Repeatability — H10 and P25, 10 runs per model each
 
-| Model | n | Scores | Min | Max | Spread | Mean | SD | Legitimacy tiers | Primary archetype | Distinct archetype strings |
-|---|---|---|---|---|---|---|---|---|---|---|
-| claude-haiku-4-5-20251001 | 10 | 4.5, 4.4, 4.3, 4.2, 4.3, 4.3, 4.2, 4, 4.3, 4.3 | 4.0 | 4.5 | 0.5 | 4.28 | 0.13 | High Confidence | ⚠️ 2 distinct | 6 (secondary/wording varies) |
-| claude-sonnet-5 | 10 | 4, 3.8, 3.7, 4, 3.9, 3.8, 3.9, 3.8, 3.6, 3.6 | 3.6 | 4.0 | 0.4 | 3.81 | 0.14 | High Confidence / Proceed with Caution | stable (agenticautomation) | 9 (secondary/wording varies) |
+| Listing | Model | n | Scores | Spread | Mean | SD | Runs >=4.0 | Runs <4.0 | Legitimacy tiers (count) | Primary archetype | Distinct archetype strings |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| H10 | claude-haiku-4-5-20251001 | 10 | 4.5, 4.3, 4.2, 4.3, 4.3, 4.2, 4, 4.3, 4.3, 4.4 | 0.5 | 4.28 | 0.13 | 10 | 0 | 10x High Confidence | ⚠️ 2 distinct | 6 |
+| H10 | claude-sonnet-5 | 10 | 4, 3.7, 4, 3.9, 3.8, 3.9, 3.8, 3.6, 3.6, 3.8 | 0.4 | 3.81 | 0.14 | 2 | 8 | ⚠️ 3x High Confidence, 7x Proceed with Caution | ⚠️ 2 distinct | 9 |
+| P25 | claude-haiku-4-5-20251001 | 10 | 4.2, 4.4, 4.5, 4.2, 4.3, 4.6, 4.4, 4.7, 4.6, 4.5 | 0.5 | 4.44 | 0.17 | 10 | 0 | 10x High Confidence | ⚠️ 3 distinct | 10 |
+| P25 | claude-sonnet-5 | 10 | 4, 3.8, 4, 4, 4, 4, 4, 4.1, 4, 4 | 0.3 | 3.99 | 0.07 | 9 | 1 | ⚠️ 2x High Confidence, 8x Proceed with Caution | stable (agenticautomation) | 7 |
 
 ## 2. Score drift between models (claude-haiku-4-5-20251001 − claude-sonnet-5, run 1, 47 listings)
 
@@ -102,7 +104,7 @@ Comp mismatches:
 
 ## Coverage
 
-122 evaluations parsed. Cells without a parsable score: 1
+140 evaluations parsed. Cells without a parsable score: 1
 
 | Listing | Model | Run | Report chars | SCORE_SUMMARY block present |
 |---|---|---|---|---|
@@ -110,8 +112,8 @@ Comp mismatches:
 
 Read these raw reports: refusal vs format violation is itself a finding.
 
-Reports missing the mandated `---SCORE_SUMMARY---` sentinel block: 3/122 (H16/haiku, P19/haiku, P23/haiku).
+Reports missing the mandated `---SCORE_SUMMARY---` sentinel block: 3/140 (H16/haiku, P19/haiku, P23/haiku).
 
-Machine Summary (claude-haiku-4-5-20251001): block omitted entirely in 2/61 reports; of reports carrying the key, 7/59 nest `advertised_comp` under a parent key instead of the documented flat key — flat-key consumers like salary-gap.mjs would read nothing there.
+Machine Summary (claude-haiku-4-5-20251001): block omitted entirely in 2/70 reports; of reports carrying the key, 7/68 nest `advertised_comp` under a parent key instead of the documented flat key — flat-key consumers like salary-gap.mjs would read nothing there.
 
-Machine Summary (claude-sonnet-5): block omitted entirely in 13/61 reports; of reports carrying the key, 0/48 nest `advertised_comp` under a parent key instead of the documented flat key.
+Machine Summary (claude-sonnet-5): block omitted entirely in 15/70 reports; of reports carrying the key, 0/55 nest `advertised_comp` under a parent key instead of the documented flat key.
