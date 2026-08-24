@@ -1,6 +1,6 @@
 # How reliable is career-ops's LLM scoring? A measurement
 
-> **Status: findings confirmed 2026-08-22.** Every number below was produced
+> **Status: findings confirmed 2026-08-24.** Every number below was produced
 > by the bench in this repository, then recomputed from the raw model outputs
 > by independent code that does not read the bench's own parsed CSV or its
 > aggregator, and finally reproduced by hand against the raw evidence
@@ -216,27 +216,53 @@ scans, scraped pages) — these were clean text listings.
 *Reproduce:* `node analysis/stats.mjs` → section 3; labels vs source texts in
 `data/`.
 
-## Finding 6 — the bench's own labels were wrong twice, and the models caught both (confirmed)
+## Finding 6 — every round of self-audit found the bench itself wrong (confirmed)
 
-The first version of `data/labels.csv` marked one listing (`P23`) as
+Three rounds of auditing this bench against itself; five defects, all in the
+bench, none in career-ops.
+
+**Round one, during the run.** The first version of `data/labels.csv` marked
+one listing (`P23`) as
 "hybrid" — a grep hit on the word in a sentence that was actually about
 customers' *infrastructure* ("GCP, AWS, hybrid, on-prem"). Both models
 correctly quoted the JD's "We're an in-office company" and were initially
 scored as extraction errors. Two further "errors" were bugs in the bench's
-own comparison logic (k-notation ranges, negated phrases). All three were
+own comparison logic (k-notation ranges, negated phrases). Those three were
 found by reading raw outputs before trusting aggregates — the label is fixed
 and the incident kept here deliberately: a reliability review that never
 audits its own ground truth produces exactly the false positives it hunts.
 
-A second one turned up in the pre-publication audit, same shape. `P02` was
-labeled `remote`; the posting says "Location-based hybrid policy: Currently, we
+**Round two, the pre-publication audit.** A fourth defect, same shape as the
+first. `P02` was labeled `remote`; the posting says "Location-based hybrid policy: Currently, we
 expect all staff to be in one of our offices at least 25% of the time." Both
 models answered hybrid and were scored correct only because the label's
 alternate value happened to be hybrid — the primary was wrong. Corrected
-2026-08-22. Both label fixes were checked against the aggregates afterwards and
+2026-08-24. Both label fixes were checked against the aggregates afterwards and
 moved no number in Finding 5, which is the point: the ground truth got more
 honest without the results moving, so the correction cannot be mistaken for
 tuning.
+
+**Round three, the same audit, one layer up.** The fifth was in the aggregator
+rather than the labels, and it is the one worth reading. `analysis/stats.mjs`
+normalized a run's primary archetype by taking
+the first token before a parenthesis. Given
+`Agentic/Automation (secondary) + generic Full-Stack SWE (non-target)` it
+returned `agenticautomation` and reported the archetype **stable** — while the
+paragraph in Finding 1, written from the raw strings rather than the aggregate,
+said the archetype had been demoted to secondary behind a non-target one. Both
+statements were about the same ten runs. Nothing failed, no test went red; the
+table and the prose simply disagreed, and that disagreement is the only reason
+it was found. Uncaught, this review would have shipped a table saying "stable"
+next to a paragraph saying it was not.
+
+Three rounds, three unrelated detection mechanisms: the models under test
+flagged the first by disagreeing with the label, a line-by-line audit against
+the source texts found the fourth, an internal contradiction between an
+aggregate and a hand-written claim exposed the fifth. Not one was caught by
+writing the code carefully the first time, and not one by a test going red.
+A reliability review is not a claim that its author makes no mistakes — it is
+a claim about how many independent ways a mistake has to survive before it
+reaches the reader.
 
 ## Finding 7 — the JD is sent to the model twice (confirmed)
 
