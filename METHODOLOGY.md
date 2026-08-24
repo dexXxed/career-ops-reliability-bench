@@ -89,7 +89,17 @@ subscription auth.
 
 Stratification: ~28/50 state compensation; remote/hybrid/onsite/mixed all
 represented; fit to the fixture CV ranges from strong (agent-infrastructure
-roles) to none (enterprise sales).
+roles) to none (enterprise sales). Selection was driven by those properties
+alone — nothing about an employer, its reputation, or its hiring practices
+entered the choice.
+
+Real employers are therefore named in `data/listings/` and quoted throughout
+`results/raw/`. Scores and legitimacy tiers attached to any specific listing
+belong to the system under test, which this bench measures and finds
+unreliable at exactly that job; they are not judgments of the employer by the
+author of this bench. A "Proceed with Caution" on a real posting is a datum
+about career-ops, and in several cases the same posting is rated "High
+Confidence" by the other model.
 
 ## Known limitations
 

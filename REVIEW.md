@@ -32,6 +32,17 @@ be re-derived from the raw evidence with `./verify.sh`, which prints each
 claim verbatim above the unaggregated output it rests on. Average evaluation:
 ~17.5k output tokens, ~3.3 minutes. Total: 2.5M output tokens.
 
+**On the named companies.** The corpus quotes real public postings, so real
+employers appear by name throughout the raw outputs. Every score and every
+legitimacy tier attached to a specific listing is the output of the system
+under test — the same output this review measures and finds unreliable — and
+not an assessment of that company, its posting, or its hiring by the author.
+Where a posting is marked "Proceed with Caution" here, the honest reading is
+that the tier flipped between models or between identical runs, which is
+Findings 1 and 2. Listings were selected for corpus properties (salary
+transparency, currency, work mode, spread of fit against the fixture CV),
+never for anything about the employer.
+
 ---
 
 ## Finding 1 — the same listing, the same CV, a different verdict (confirmed)
